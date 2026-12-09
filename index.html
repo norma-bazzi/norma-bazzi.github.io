@@ -147,6 +147,7 @@ details li{break-inside:avoid;margin-bottom:4px}
 #lbp{left:10px}#lbn{right:10px}
 .lbx{top:14px;right:14px;transform:none}
 @media (max-width:480px){nav .links{gap:0}nav .links a{padding:6px 7px;font-size:.82rem}nav .logo{font-size:.95rem;gap:6px}nav .logo svg{height:19px}nav{gap:6px}}
+@media (max-aspect-ratio:23/20){#top,#contact{align-items:flex-end}#top .in,#contact .in{padding-bottom:max(28px,env(safe-area-inset-bottom,0px))}#top .in{padding-top:calc(64px + 28svh)}}
 @media (max-width:374px){nav .logo span{display:none}nav .logo svg{height:22px}nav .links a{padding:6px 8px;font-size:.84rem}}
 @media (max-width:860px){.lb{padding:64px 10px}.thumbs{justify-content:center}}
 .pnav.one .circle{display:none}
@@ -460,6 +461,19 @@ function place(){
   cardK=Math.max(.3,Math.min(1.15,avail/want));var wk=camera.aspect*2*6.7*Math.tan(25*Math.PI/180)*.88/(3.28*1.05);cardK=Math.max(.3,Math.min(cardK,wk));
   var cy=(top+bot)/2;
   cardY=(h/2-cy)/ppu;
+  fitAbove(hero,'#top',4.0);fitAbove(knot,'#contact',4.4);
+}
+/* portrait screens: put the 3D object in the free space between the nav and the text, instead of hidden behind it */
+function fitAbove(obj,sel,size){
+  if(camera.aspect>1.15){obj.position.y=0;return}
+  var h=window.innerHeight,s=$(sel),b=s.querySelector('.blk');
+  var navB=document.querySelector('nav').getBoundingClientRect().bottom;
+  var blkTop=b.getBoundingClientRect().top-s.getBoundingClientRect().top;
+  var avail=blkTop-navB,ppu=h/(2*7*Math.tan(25*Math.PI/180));
+  var base=Math.max(.62,camera.aspect*.95);
+  if(avail<110){obj.position.y=0;obj.scale.setScalar(base);return}
+  obj.scale.setScalar(Math.max(.3,Math.min(base,avail*.92/(size*ppu))));
+  obj.position.y=(h/2-(navB+blkTop)/2)/ppu;
 }
 onSel=place;
 window.addEventListener('resize',function(){layout();place()});layout();place();
@@ -468,7 +482,24 @@ window.addEventListener('load',place);
 /* pointer */
 var mx=0,my=0,hover=-1,ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
 window.addEventListener('pointermove',function(e){mx=e.clientX/window.innerWidth*2-1;my=-(e.clientY/window.innerHeight*2-1);ndc.set(mx,my)});
-window.addEventListener('click',function(e){if(hover>=0&&!e.target.closest('a,button,.pinfo'))setSel(hover)});
+window.addEventListener('click',function(e){
+  if(e.target.closest('a,button,.pinfo'))return;
+  /* raycast at the tap point itself: touch screens have no hover before a tap */
+  ndc.set(e.clientX/window.innerWidth*2-1,-(e.clientY/window.innerHeight*2-1));ray.setFromCamera(ndc,camera);
+  var hit=active===2?ray.intersectObjects(cardMeshes,false):[];
+  if(hit.length)setSel(hit[0].object.userData.card.userData.i);
+});
+/* touch screens: tilt the phone (gyroscope) or drag to move the scene; gentle sway when idle */
+var touchUI=window.matchMedia&&matchMedia('(hover: none)').matches,gyro=false,lastTouch=-9;
+function clamp1(v){return Math.max(-1,Math.min(1,v))}
+window.addEventListener('deviceorientation',function(e){
+  if(e.gamma==null||e.beta==null)return;gyro=true;
+  mx=clamp1(e.gamma/30);my=clamp1((50-e.beta)/30);
+});
+window.addEventListener('touchmove',function(e){
+  if(gyro||!e.touches.length)return;var t=e.touches[0];
+  mx=t.clientX/window.innerWidth*2-1;my=-(t.clientY/window.innerHeight*2-1);lastTouch=clock.elapsedTime;
+},{passive:true});
 
 /* loop */
 var clock=new THREE.Clock(),camZ=Z[0]+7,camX=0,camY=0;
@@ -477,6 +508,7 @@ function ease(f){return f*f*(3-2*f)}
 function frame(){
   requestAnimationFrame(frame);
   var dt=Math.min(clock.getDelta(),.05),el=clock.elapsedTime;
+  if(touchUI&&!gyro&&!reduce&&el-lastTouch>2){var e2=Math.min(1,dt*1.5);mx+=(Math.sin(el*.4)*.55-mx)*e2;my+=(Math.sin(el*.27)*.3-my)*e2}
   var t=stationT(),i=Math.min(2,Math.floor(t)),f=t-i;
   var tz=Z[i]+7+(Z[i+1]-Z[i])*ease(f);
   var k=reduce?1:Math.min(1,dt*4.5);
