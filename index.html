@@ -164,7 +164,11 @@ details li{break-inside:avoid;margin-bottom:4px}
   nav .links a{padding:7px 9px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.pinfo{min-height:480px;box-sizing:border-box}@media (max-width:860px){.pinfo{min-height:860px}.pinfo.noimg{min-height:420px}}@media (max-width:480px){.pinfo{min-height:1070px}.pinfo.noimg{min-height:640px}}</style>
+.pinfo{min-height:480px;box-sizing:border-box}@media (max-width:860px){.pinfo{min-height:860px}.pinfo.noimg{min-height:420px}}@media (max-width:480px){.pinfo{min-height:1070px}.pinfo.noimg{min-height:640px}}
+/* small phones: keep the whole menu on screen */
+@media (max-width:400px){nav{gap:4px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}nav .logo{font-size:.88rem;gap:5px}nav .logo svg{height:16px}nav .links a{padding:6px 8px;font-size:.78rem}}
+@media (max-width:340px){nav .logo span{display:none}nav .logo svg{height:20px}}
+</style>
 
 <canvas id="gl" aria-hidden="true"></canvas>
 <div class="msg">3D view is not available in this browser, so the content is shown without the scene.</div>
