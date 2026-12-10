@@ -164,34 +164,7 @@ details li{break-inside:avoid;margin-bottom:4px}
   nav .links a{padding:7px 9px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.pinfo{min-height:480px;box-sizing:border-box}@media (max-width:860px){.pinfo{min-height:860px}.pinfo.noimg{min-height:420px}}@media (max-width:480px){.pinfo{min-height:1070px}.pinfo.noimg{min-height:640px}}
-/* ---- mobile: hamburger menu ---- */
-.menu-btn{display:none}
-@media (max-width:640px){
-  .menu-btn{display:flex;flex-direction:column;justify-content:center;gap:5px;width:44px;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:transparent;cursor:pointer}
-  .menu-btn span{display:block;height:2px;border-radius:2px;background:var(--ink);transition:transform .25s,opacity .2s}
-  nav.open .menu-btn{border-color:var(--acc)}
-  nav.open .menu-btn span:nth-child(1){transform:translateY(7px) rotate(45deg)}
-  nav.open .menu-btn span:nth-child(2){opacity:0}
-  nav.open .menu-btn span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
-  nav .links{position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:4px;padding:10px 14px 18px;background:#0E1126;border-bottom:1px solid var(--line);box-shadow:0 18px 30px rgba(6,8,20,.7);counter-reset:n;opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .2s,transform .2s,visibility 0s .2s}
-  nav.open .links{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .2s}
-  nav .links a{display:flex;align-items:baseline;gap:14px;padding:14px 16px;font-family:var(--display);font-weight:700;font-size:1.25rem;letter-spacing:-.02em;border-radius:12px}
-  nav .links a::before{counter-increment:n;content:"0" counter(n);font:500 .72rem var(--mono);letter-spacing:.1em;color:var(--acc2)}
-  nav .links a.on{background:rgba(98,168,255,.14);color:var(--acc)}
-  nav .links a.on::before{color:var(--acc)}
-}
-/* ---- mobile: hero text below the 3D sphere ---- */
-@media (max-aspect-ratio:115/100){
-  #top{align-items:flex-end}
-  #top .in{padding-bottom:max(28px,env(safe-area-inset-bottom,0px))}
-  #top h1{font-size:clamp(2.3rem,10.5vw,3.4rem);margin:10px 0 14px}
-  #top .lead{font-size:1rem;margin-bottom:20px}
-  #top .btns{flex-wrap:nowrap;gap:10px}
-  #top .btns .btn{flex:1;text-align:center;white-space:nowrap;padding:12px 10px;font-size:.95rem}
-  #top .hint{display:none}
-}
-</style>
+.pinfo{min-height:480px;box-sizing:border-box}@media (max-width:860px){.pinfo{min-height:860px}.pinfo.noimg{min-height:420px}}@media (max-width:480px){.pinfo{min-height:1070px}.pinfo.noimg{min-height:640px}}</style>
 
 <canvas id="gl" aria-hidden="true"></canvas>
 <div class="msg">3D view is not available in this browser, so the content is shown without the scene.</div>
@@ -201,7 +174,6 @@ details li{break-inside:avoid;margin-bottom:4px}
   <div class="links" id="links">
     <a href="#top">Intro</a><a href="#about">About</a><a href="#work">Work</a><a href="#contact">Contact</a>
   </div>
-  <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="links"><span></span><span></span><span></span></button>
 </nav>
 <div class="dots" id="dots"><a href="#top" aria-label="Intro"></a><a href="#about" aria-label="About"></a><a href="#work" aria-label="Work"></a><a href="#contact" aria-label="Contact"></a></div>
 
@@ -475,7 +447,7 @@ function layout(){
   renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
   sideX=camera.aspect>1.15?2.7:0;
   var sc=camera.aspect>1.15?1:Math.max(.62,camera.aspect*.95);
-  hero.position.set(sideX,sideX?0:1.55,Z[0]);hero.scale.setScalar(sc);
+  hero.position.set(sideX,0,Z[0]);hero.scale.setScalar(sc);
   about.position.set(-sideX*1.25,0,Z[1]);about.scale.setScalar(sc);
   knot.position.set(-sideX,0,Z[3]);knot.scale.setScalar(sc);
   measure();
@@ -543,16 +515,5 @@ function frame(){
   renderer.render(scene,camera);
 }
 frame();
-})();
-</script>
-<script>
-(function(){
-  var n=document.querySelector('nav'),b=document.getElementById('menuBtn');
-  function set(o){n.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Close menu':'Open menu')}
-  b.addEventListener('click',function(){set(!n.classList.contains('open'))});
-  document.getElementById('links').addEventListener('click',function(e){if(e.target.closest('a'))set(false)});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)});
-  document.addEventListener('click',function(e){if(!n.contains(e.target))set(false)});
-  window.addEventListener('scroll',function(){if(n.classList.contains('open'))set(false)},{passive:true});
 })();
 </script>
