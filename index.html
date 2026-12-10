@@ -390,7 +390,7 @@ for(var j=0;j<5;j++){
 about.rotation.y=.5;about.rotation.x=-.12;
 
 /* station 2: project cards */
-var cards=[],cardMeshes=[],cardY=.75,cardK=1;
+var cards=[],cardMeshes=[],cardY=.75,cardK=1,cardCy=0,cardPpu=1,cardSec=null;
 function redrawCards(){cards.forEach(function(g){drawCard(g.userData.p,g.userData.i,g.userData.cv);g.userData.tex.needsUpdate=true})}
 function loadShotImgs(){PROJECTS.forEach(function(p){if(p.shots&&p.shots.length){p.img=new Image();p.img.onload=redrawCards;p.img.src=SHOTS[p.shots[0]]}})}
 if(location.protocol==='file:'){var sj=document.createElement('script');sj.src='media/shots.js';sj.onload=function(){var S=window.SHOTS_INLINE||{};for(var k in S)SHOTS[k]=S[k];loadShotImgs()};sj.onerror=loadShotImgs;document.head.appendChild(sj)}else loadShotImgs();
@@ -464,8 +464,10 @@ function place(){
   var want=2*ppu*1.05;               /* card height in px at scale 1 */
   cardK=Math.max(.3,Math.min(1.15,avail/want));var wk=camera.aspect*2*6.7*Math.tan(25*Math.PI/180)*.88/(3.28*1.05);cardK=Math.max(.3,Math.min(cardK,wk));
   var cy=(top+bot)/2;
-  cardY=(h/2-cy)/ppu;
+  cardY=(h/2-cy)/ppu;cardCy=cy;cardPpu=ppu;cardSec=w;
 }
+/* keep the 3D card inside its gap while the page scrolls */
+function liveCardY(){if(!cardSec)return cardY;var cy=cardCy-((window.scrollY||0)-cardSec.offsetTop);return (window.innerHeight/2-cy)/cardPpu}
 onSel=place;
 window.addEventListener('resize',function(){layout();place()});layout();place();
 window.addEventListener('load',place);
@@ -510,7 +512,7 @@ function frame(){
     var dc=Math.max(-2,Math.min(2,d));g.visible=g.visible&&Math.abs(d)<=2;
     var tx=dc*3.6*cardK,ts=((d===0?1:.76)+(g.userData.i===hover?.05:0))*cardK;
     g.position.x+=(tx-g.position.x)*Math.min(1,dt*6);
-    g.position.y=cardY+Math.sin(el*.9*mot+g.userData.i*2)*.05;
+    g.position.y=liveCardY()+Math.sin(el*.9*mot+g.userData.i*2)*.05;
     g.position.z=Z[2]+(d===0?.3:-.4);
     var s=g.scale.x+(ts-g.scale.x)*Math.min(1,dt*8);g.scale.setScalar(s);
     g.rotation.y+=((-dc*.3+(d===0?mx*.1:0))-g.rotation.y)*Math.min(1,dt*6);
